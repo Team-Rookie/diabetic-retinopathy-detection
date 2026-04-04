@@ -4,3 +4,4 @@ torchaudio
 pandas
 numpy
 tqdm
+PIL
