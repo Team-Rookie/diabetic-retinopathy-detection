@@ -1,5 +1,6 @@
 from fastapi import APIRouter, UploadFile, File, Form
 from fastapi.responses import JSONResponse
+from typing import Literal
 
 from core.utils import standard_response
 from core.logging import setup_logging
@@ -26,7 +27,14 @@ router = APIRouter(prefix="/predict", tags=["Prediction"])
 )
 async def predict_endpoint(
     file: UploadFile = File(..., description="Input image file (.jpg only)"),
-    model_name: str = Form(..., description="Model identifier for inference"),
+    model_name: Literal[
+        "custom_cnn_v1",
+        "custom_cnn_v2",
+        "custom_cnn_v3",
+        "resnet50_transfer",
+        "efficientnet_b0_transfer",
+        "efficientnet_b4_advanced",
+    ] = Form(..., description="Model identifier for inference"),
 ):
     try:
         logger.info("Received /predict request")
