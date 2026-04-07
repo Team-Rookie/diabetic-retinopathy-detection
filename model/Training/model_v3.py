@@ -16,18 +16,20 @@ def crop_black(img):
     _, thresh = cv2.threshold(gray, 10, 255, cv2.THRESH_BINARY)
     coords = np.column_stack(np.where(thresh > 0))
     x, y, w, h = cv2.boundingRect(coords)
-    return img[y:y+h, x:x+w]
+    return img[y : y + h, x : x + w]
+
 
 def apply_clahe(img):
     lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB)
     l, a, b = cv2.split(lab)
 
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8,8))
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     l = clahe.apply(l)
 
     lab = cv2.merge((l, a, b))
     img = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
     return img
+
 
 class CustomDataset(ImageFolder):
     def __getitem__(self, index):
@@ -56,25 +58,24 @@ class CustomDataset(ImageFolder):
 
         return img, label
 
-train_transform = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.RandomHorizontalFlip(),
-    transforms.RandomRotation(10),
-    transforms.ToTensor(),
-    transforms.Normalize(
-        (0.485, 0.456, 0.406),
-        (0.229, 0.224, 0.225)
-    )
-])
 
-val_transform = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.ToTensor(),
-    transforms.Normalize(
-        (0.485, 0.456, 0.406),
-        (0.229, 0.224, 0.225)
-    )
-])
+train_transform = transforms.Compose(
+    [
+        transforms.Resize((224, 224)),
+        transforms.RandomHorizontalFlip(),
+        transforms.RandomRotation(10),
+        transforms.ToTensor(),
+        transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+    ]
+)
+
+val_transform = transforms.Compose(
+    [
+        transforms.Resize((224, 224)),
+        transforms.ToTensor(),
+        transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+    ]
+)
 
 train_path = "./Dataset/train"
 val_path = "./Dataset/val"
@@ -89,18 +90,15 @@ class CNN(nn.Module):
             nn.BatchNorm2d(32),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
             nn.Conv2d(32, 64, 3, padding=1),
             nn.BatchNorm2d(64),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
             nn.Conv2d(64, 128, 3, padding=1),
             nn.BatchNorm2d(128),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
-            nn.AdaptiveAvgPool2d((1,1))
+            nn.AdaptiveAvgPool2d((1, 1)),
         )
 
         self.fc_layer = nn.Sequential(
@@ -108,7 +106,7 @@ class CNN(nn.Module):
             nn.Linear(128, 256),
             nn.ReLU(),
             nn.Dropout(0.5),
-            nn.Linear(256, 5)
+            nn.Linear(256, 5),
         )
 
     def forward(self, x):
@@ -119,12 +117,15 @@ class CNN(nn.Module):
 
 def main():
 
-
     train_set = CustomDataset(train_path, transform=train_transform)
     val_set = CustomDataset(val_path, transform=val_transform)
 
-    train_loader = DataLoader(train_set, batch_size=32, shuffle=True, num_workers=4, pin_memory=True)
-    val_loader = DataLoader(val_set, batch_size=32, shuffle=False, num_workers=4, pin_memory=True)
+    train_loader = DataLoader(
+        train_set, batch_size=32, shuffle=True, num_workers=4, pin_memory=True
+    )
+    val_loader = DataLoader(
+        val_set, batch_size=32, shuffle=False, num_workers=4, pin_memory=True
+    )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("Using device:", device)
@@ -132,7 +133,7 @@ def main():
     model = CNN().to(device)
 
     class_counts = [len([y for _, y in train_set.samples if y == i]) for i in range(5)]
-    class_weights = 1. / torch.tensor(class_counts, dtype=torch.float)
+    class_weights = 1.0 / torch.tensor(class_counts, dtype=torch.float)
     class_weights = class_weights / class_weights.sum()
     class_weights = class_weights.to(device)
 
@@ -148,7 +149,7 @@ def main():
     epochs = 10
 
     for epoch in range(epochs):
-        print(f"\nEpoch {epoch+1}/{epochs}")
+        print(f"\nEpoch {epoch + 1}/{epochs}")
 
         model.train()
         train_loss, correct, total = 0, 0, 0

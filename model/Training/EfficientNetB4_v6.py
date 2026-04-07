@@ -7,46 +7,45 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 from torchvision.models import efficientnet_b4, EfficientNet_B4_Weights
 
-train_transform = transforms.Compose([
-    transforms.RandomResizedCrop(380),
-    transforms.RandomHorizontalFlip(),
-    transforms.RandomRotation(15),
-    transforms.ColorJitter(brightness=0.2, contrast=0.2),
-    transforms.ToTensor(),
-    transforms.Normalize(
-        (0.485, 0.456, 0.406),
-        (0.229, 0.224, 0.225)
-    )
-])
+train_transform = transforms.Compose(
+    [
+        transforms.RandomResizedCrop(380),
+        transforms.RandomHorizontalFlip(),
+        transforms.RandomRotation(15),
+        transforms.ColorJitter(brightness=0.2, contrast=0.2),
+        transforms.ToTensor(),
+        transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+    ]
+)
 
-val_transform = transforms.Compose([
-    transforms.Resize((380, 380)),
-    transforms.ToTensor(),
-    transforms.Normalize(
-        (0.485, 0.456, 0.406),
-        (0.229, 0.224, 0.225)
-    )
-])
+val_transform = transforms.Compose(
+    [
+        transforms.Resize((380, 380)),
+        transforms.ToTensor(),
+        transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+    ]
+)
 
 train_path = "./Dataset/train"
 val_path = "./Dataset/val"
 
-def main():
 
+def main():
 
     train_set = ImageFolder(train_path, transform=train_transform)
     val_set = ImageFolder(val_path, transform=val_transform)
 
-    train_loader = DataLoader(train_set, batch_size=8, shuffle=True, num_workers=4, pin_memory=True)
-    val_loader = DataLoader(val_set, batch_size=8, shuffle=False, num_workers=4, pin_memory=True)
-
+    train_loader = DataLoader(
+        train_set, batch_size=8, shuffle=True, num_workers=4, pin_memory=True
+    )
+    val_loader = DataLoader(
+        val_set, batch_size=8, shuffle=False, num_workers=4, pin_memory=True
+    )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("Using device:", device)
 
-
     model = efficientnet_b4(weights=EfficientNet_B4_Weights.DEFAULT)
-
 
     in_features = model.classifier[1].in_features
     model.classifier[1] = nn.Linear(in_features, 5)
@@ -54,31 +53,29 @@ def main():
     model = model.to(device)
 
     class_counts = [len([y for _, y in train_set.samples if y == i]) for i in range(5)]
-    class_weights = 1. / torch.tensor(class_counts, dtype=torch.float)
+    class_weights = 1.0 / torch.tensor(class_counts, dtype=torch.float)
     class_weights = class_weights / class_weights.sum()
     class_weights = class_weights.to(device)
 
     print("Class weights:", class_weights)
-
 
     criterion = nn.CrossEntropyLoss(weight=class_weights)
 
     optimizer = optim.Adam(model.parameters(), lr=0.0001)
 
     scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-        optimizer, mode='max', patience=2, factor=0.3, verbose=True
+        optimizer, mode="max", patience=2, factor=0.3, verbose=True
     )
-
 
     best_val_acc = 0
     patience = 3
     counter = 0
 
-    #Trainining
+    # Trainining
     epochs = 20
 
     for epoch in range(epochs):
-        print(f"\nEpoch {epoch+1}/{epochs}")
+        print(f"\nEpoch {epoch + 1}/{epochs}")
 
         # TRAIN
         model.train()

@@ -4,6 +4,8 @@ model/Dataset/
 # Model weights
 *.pth
 
-# Python cache
+# Python
 __pycache__/
 *.pyc
+venv
+logs/

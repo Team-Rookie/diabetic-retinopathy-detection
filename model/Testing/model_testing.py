@@ -9,10 +9,10 @@ from torchvision.models import efficientnet_b0, EfficientNet_B0_Weights
 from torchvision.models import efficientnet_b4, EfficientNet_B4_Weights
 
 from sklearn.metrics import classification_report, confusion_matrix
-import numpy as np
 from tqdm import tqdm
 
-MODEL_NAME = "b4"  
+MODEL_NAME = "b4"
+
 
 def get_transform(model_name):
     if model_name == "b4":
@@ -20,14 +20,14 @@ def get_transform(model_name):
     else:
         size = 224
 
-    return transforms.Compose([
-        transforms.Resize((size, size)),
-        transforms.ToTensor(),
-        transforms.Normalize(
-            (0.485, 0.456, 0.406),
-            (0.229, 0.224, 0.225)
-        )
-    ])
+    return transforms.Compose(
+        [
+            transforms.Resize((size, size)),
+            transforms.ToTensor(),
+            transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+        ]
+    )
+
 
 # -----------------------------
 # CUSTOM CNN (V1/V2/V3)
@@ -41,18 +41,15 @@ class CNN(nn.Module):
             nn.BatchNorm2d(32),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
             nn.Conv2d(32, 64, 3, padding=1),
             nn.BatchNorm2d(64),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
             nn.Conv2d(64, 128, 3, padding=1),
             nn.BatchNorm2d(128),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
-            nn.AdaptiveAvgPool2d((1, 1))
+            nn.AdaptiveAvgPool2d((1, 1)),
         )
 
         self.fc_layer = nn.Sequential(
@@ -60,7 +57,7 @@ class CNN(nn.Module):
             nn.Linear(128, 256),
             nn.ReLU(),
             nn.Dropout(0.5),
-            nn.Linear(256, 5)
+            nn.Linear(256, 5),
         )
 
     def forward(self, x):
@@ -134,7 +131,6 @@ def main():
 
     accuracy = correct / total
     print(f"\n🔥 Test Accuracy: {accuracy:.4f}")
-
 
     cm = confusion_matrix(all_labels, all_preds)
     print("\nConfusion Matrix:\n", cm)

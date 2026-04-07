@@ -6,18 +6,18 @@ from torchvision.datasets import ImageFolder
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-transform = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.ToTensor(),
-    transforms.Normalize(
-        (0.485, 0.456, 0.406),
-        (0.229, 0.224, 0.225)
-    )
-])
+transform = transforms.Compose(
+    [
+        transforms.Resize((224, 224)),
+        transforms.ToTensor(),
+        transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+    ]
+)
 
 
 train_path = "./Dataset/train"
 val_path = "./Dataset/val"
+
 
 # CNN model
 class CNN(nn.Module):
@@ -29,18 +29,15 @@ class CNN(nn.Module):
             nn.BatchNorm2d(32),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
             nn.Conv2d(32, 64, kernel_size=3, padding=1),
             nn.BatchNorm2d(64),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
             nn.Conv2d(64, 128, kernel_size=3, padding=1),
             nn.BatchNorm2d(128),
             nn.ReLU(),
             nn.MaxPool2d(2),
-
-            nn.AdaptiveAvgPool2d((1, 1))
+            nn.AdaptiveAvgPool2d((1, 1)),
         )
 
         self.fc_layer = nn.Sequential(
@@ -48,7 +45,7 @@ class CNN(nn.Module):
             nn.Linear(128, 256),
             nn.ReLU(),
             nn.Dropout(0.5),
-            nn.Linear(256, 5)
+            nn.Linear(256, 5),
         )
 
     def forward(self, x):
@@ -57,13 +54,14 @@ class CNN(nn.Module):
         return x
 
 
-
 def main():
 
     train_set = ImageFolder(root=train_path, transform=transform)
     val_set = ImageFolder(root=val_path, transform=transform)
 
-    train_loader = DataLoader(train_set, batch_size=32, shuffle=True, num_workers=4, pin_memory=True)
+    train_loader = DataLoader(
+        train_set, batch_size=32, shuffle=True, num_workers=4, pin_memory=True
+    )
     val_loader = DataLoader(val_set, batch_size=32, shuffle=False, pin_memory=True)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -78,7 +76,7 @@ def main():
     epochs = 10
 
     for epoch in range(epochs):
-        print(f"\nEpoch {epoch+1}/{epochs}")
+        print(f"\nEpoch {epoch + 1}/{epochs}")
 
         # Train
         model.train()
@@ -135,6 +133,7 @@ def main():
 
     torch.save(model.state_dict(), "cnn_v1_best.pth")
     print(" V1 model saved!")
+
 
 if __name__ == "__main__":
     main()

@@ -307,4 +307,4 @@ This project demonstrates a complete deep learning pipeline:
 * Transfer learning
 * Evaluation
 
-# Achieved **~73% test accuracy**, 
+# Achieved **~73% test accuracy**,

@@ -10,28 +10,27 @@ from torchvision.models import efficientnet_b0, EfficientNet_B0_Weights
 # -----------------------------
 # TRANSFORMS
 # -----------------------------
-train_transform = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.RandomHorizontalFlip(),
-    transforms.RandomRotation(10),
-    transforms.ToTensor(),
-    transforms.Normalize(
-        (0.485, 0.456, 0.406),
-        (0.229, 0.224, 0.225)
-    )
-])
+train_transform = transforms.Compose(
+    [
+        transforms.Resize((224, 224)),
+        transforms.RandomHorizontalFlip(),
+        transforms.RandomRotation(10),
+        transforms.ToTensor(),
+        transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+    ]
+)
 
-val_transform = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.ToTensor(),
-    transforms.Normalize(
-        (0.485, 0.456, 0.406),
-        (0.229, 0.224, 0.225)
-    )
-])
+val_transform = transforms.Compose(
+    [
+        transforms.Resize((224, 224)),
+        transforms.ToTensor(),
+        transforms.Normalize((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+    ]
+)
 
 train_path = "./Dataset/train"
 val_path = "./Dataset/val"
+
 
 def main():
 
@@ -41,8 +40,12 @@ def main():
     train_set = ImageFolder(train_path, transform=train_transform)
     val_set = ImageFolder(val_path, transform=val_transform)
 
-    train_loader = DataLoader(train_set, batch_size=32, shuffle=True, num_workers=4, pin_memory=True)
-    val_loader = DataLoader(val_set, batch_size=32, shuffle=False, num_workers=4, pin_memory=True)
+    train_loader = DataLoader(
+        train_set, batch_size=32, shuffle=True, num_workers=4, pin_memory=True
+    )
+    val_loader = DataLoader(
+        val_set, batch_size=32, shuffle=False, num_workers=4, pin_memory=True
+    )
 
     # -----------------------------
     # DEVICE
@@ -73,7 +76,7 @@ def main():
     # CLASS WEIGHTS
     # -----------------------------
     class_counts = [len([y for _, y in train_set.samples if y == i]) for i in range(5)]
-    class_weights = 1. / torch.tensor(class_counts, dtype=torch.float)
+    class_weights = 1.0 / torch.tensor(class_counts, dtype=torch.float)
     class_weights = class_weights / class_weights.sum()
     class_weights = class_weights.to(device)
 
@@ -81,7 +84,9 @@ def main():
 
     # LOSS + OPTIMIZER
     criterion = nn.CrossEntropyLoss(weight=class_weights)
-    optimizer = optim.Adam(filter(lambda p: p.requires_grad, model.parameters()), lr=0.0001)
+    optimizer = optim.Adam(
+        filter(lambda p: p.requires_grad, model.parameters()), lr=0.0001
+    )
 
     # -----------------------------
     # EARLY STOPPING
@@ -96,7 +101,7 @@ def main():
     epochs = 10
 
     for epoch in range(epochs):
-        print(f"\nEpoch {epoch+1}/{epochs}")
+        print(f"\nEpoch {epoch + 1}/{epochs}")
 
         # TRAIN
         model.train()
@@ -119,7 +124,7 @@ def main():
             correct += (preds == labels).sum().item()
             total += labels.size(0)
 
-        print(f"Train Acc: {correct/total:.4f}")
+        print(f"Train Acc: {correct / total:.4f}")
 
         # VALIDATION
         model.eval()
