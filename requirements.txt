@@ -15,3 +15,4 @@ ruff==0.15.9
 requests==2.33.1
 python-dotenv==1.2.2
 opencv-python==4.13.0.92
+python-multipart==0.0.24

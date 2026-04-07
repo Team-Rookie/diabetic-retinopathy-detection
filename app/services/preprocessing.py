@@ -1,4 +1,5 @@
 from typing import Optional, Any, Dict
+from io import BytesIO
 
 import numpy as np
 from PIL import Image
@@ -96,6 +97,15 @@ def prepare_image_for_inference(payload: Dict[str, Any]) -> Dict[str, Any]:
 
         elif isinstance(image_input, np.ndarray):
             pil_image = Image.fromarray(image_input).convert("RGB")
+
+        elif isinstance(image_input, (bytes, bytearray, memoryview)):
+            try:
+                pil_image = Image.open(BytesIO(bytes(image_input))).convert("RGB")
+            except Exception:
+                logger.warning("Failed to decode image bytes")
+                return standard_response(
+                    False, error="Invalid image format", status_code=400
+                )
 
         else:
             try:
